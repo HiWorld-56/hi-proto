@@ -131,6 +131,20 @@ message ChatDisplay {
   DisplayQuote quote = 5;
 }
 
+
+// One complete local question/answer pair. Each message keeps its own real quote.
+// Both display UUIDs identify the same local turn; neither replaces a source UUID.
+message ChatReplyDisplay {
+  ChatDisplay question = 1 [(buf.validate.field).required = true];
+  ChatDisplay answer = 2 [(buf.validate.field).required = true];
+}
+// Brain owns the waiting deadline. Only the currently displayed matching question
+// may end its waiting state; this event never opens a window or replaces another QA.
+message ChatQuestionExpired {
+  optional string uuid = 1 [(buf.validate.field).required = true,
+    (buf.validate.field).string.min_len = 1, (buf.validate.field).string.max_len = 128];
+}
+
 // TTS 音频播放
 // uuid 与对应的 ChatDisplay.uuid 一致，audio 为完整音频文件的原始字节。
 message AudioPlay {
@@ -294,8 +308,10 @@ message BrainToFace {
 
     // 对话内容
     ChatDisplay show_im_request = 4; // brain-prepared incoming chat display
-    ChatDisplay show_im_reply = 5; // prepared chat answer, including quote/media
-    ChatDisplay show_voice_reply = 6; // prepared local answer; same content renderer
+    ChatReplyDisplay show_im_reply = 5; // complete question and answer, including their real quotes
+    ChatReplyDisplay show_voice_reply = 6; // same QA contract for local speech
+    ChatDisplay show_voice_request = 48; // accepted local question, before waiting for its answer
+    ChatQuestionExpired chat_question_expired = 49;
     google.protobuf.Empty show_qr_code = 7; // 展示机器人 DID 二维码
 
     // 状态事件
