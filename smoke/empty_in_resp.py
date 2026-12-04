@@ -140,13 +140,11 @@ BODIES = {
     #    也就是**这条路由根本没验到**,却不显示为失败。
     "plugin/list_versions": '{"agent":"{agent}","uuid":"{plugin}","pagination":{"page":1,"limit":20}}',
     "plugin/get": '{"agent":"{agent}","uuid":"{plugin}"}',
-    "training/get_file": '{"agent":"{agent}","uuid":"{plugin}"}',
     "agent/get": '{"agent":"{agent}"}',
     "agent/get_usage": '{"agent":"{agent}"}',
     "permission/list": '{"agents":["{agent}"]}',
     "permission/get": '{"agent":"{agent}"}',
     "permission/list_by_type": '{"agent":"{agent}","type":1}',
-    "training/list_files": '{"agent":"{agent}","pagination":{"page":1,"limit":50}}',
     "market_directory/list_agent_listings": '{"agent":"{agent}","pagination":{"page":1,"limit":50}}',
     "market_directory/get_listing": '{"uuid":"{listing}"}',
     # GetContext 只收 cid(一度叫 get_history;agent/pagination 早已不是它的入参)。

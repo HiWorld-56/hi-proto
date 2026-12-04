@@ -150,18 +150,6 @@ echo "── 五、hi.ai 直连:别家商户的 key 填卖家摊位 —— 拒(�
 R=$(dl_ai "$SB" "$P" "1.0.0" "$OTHER_KEY")
 case "$R" in OK*) bad "别家商户**拿不到**源码" "$R";; ERR\ NotFound*|ERR\ PermissionDenied*) ok "别家商户被拒($R)";; *) bad "别家商户被拒(码应为 NotFound/PermissionDenied)" "$R";; esac
 
-echo
-echo "── 六、训练文件一族:归属错误照实回 —— 不存在 5、别人的机器人 7(十一个入口逐个)──"
-TC_BODY() { echo "{\"agent\":\"$1\",\"uuid\":\"u1\",\"uuids\":[\"u1\"],\"pagination\":{\"page\":1,\"limit\":5},\"content\":\"eA==\",\"name\":\"a.txt\",\"title\":\"t\",\"digest\":\"d\"}"; }
-for ep in training/start training/status training/clear training/list_files training/get_file \
-          training/delete_files training/create_content training/update_content training/edit_digest \
-          source/upload_training_file source/download_training_file; do
-  chk "$ep:路人填卖家的机器人 → 7" "$(cj "$ep" "$(TC_BODY "$SB")" "$BUYER_TOK" | g code)" "7"
-  chk "$ep:机器人不存在 → 5" "$(cj "$ep" "$(TC_BODY "smktc-no-such-agent")" "$BUYER_TOK" | g code)" "5"
-done
-# 正向对照:同一个入口,卖家本人过得了归属这一关(否则上面的 7 可能只是"谁都过不去")。
-chk "training/list_files:卖家本人 → 0" "$(cj training/list_files "$(TC_BODY "$SB")" "$SELLER_TOK" | g code)" "0"
-
 # 清理:全在收尾里做(_endpoints.sh)—— 撤权、下架、删壳、删两台机器人走接口;
 # 临时商户与 key、授权单等由 purge 按号删行,删完复扫到 0(原来那两条「已删」断言就是它的子集)。
 

@@ -14,9 +14,6 @@ service Model {
   rpc ListLlms(google.protobuf.Empty) returns (hi.ai.LlmModelListResp) {
     option (hi.auth) = AUTH_USER;
   } // 原 Agent.ListLlmModels
-  rpc ListEmbeddings(google.protobuf.Empty) returns (hi.ai.ModelListResp) {
-    option (hi.auth) = AUTH_USER;
-  } // 原 Agent.ListEmbeddings
   rpc ListStts(google.protobuf.Empty) returns (hi.ai.ListSTTResp) {
     option (hi.auth) = AUTH_USER;
   } // 原 Agent.ListSttModels

@@ -36,7 +36,7 @@ message LlmModelListResp {
   repeated LlmModel models = 1 [(hi.visibility) = VIS_PUBLIC];
 }
 
-// 通用模型列表(LLM/Embedding/TTS 共用 —— 都只是一串模型名)。
+// 通用模型列表(TTS 使用 —— 都只是一串模型名)。
 message ModelListResp {
   option (hi.audience) = VIS_PUBLIC; // 可用模型目录 → 公开
   repeated string models = 1 [(hi.visibility) = VIS_PUBLIC];
@@ -56,9 +56,6 @@ service Model {
   rpc ListLlms(google.protobuf.Empty) returns (LlmModelListResp) {
     option (hi.auth) = AUTH_MERCHANT;
   } // 列 LLM 模型
-  rpc ListEmbeddings(google.protobuf.Empty) returns (ModelListResp) {
-    option (hi.auth) = AUTH_MERCHANT;
-  } // 列 Embedding 模型
   rpc ListStts(google.protobuf.Empty) returns (ListSTTResp) {
     option (hi.auth) = AUTH_MERCHANT;
   } // 列 STT 模型 + 语言
