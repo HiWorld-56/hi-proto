@@ -1,0 +1,53 @@
+syntax = "proto3";
+package hi.ninja;
+import "buf/validate/validate.proto";
+import "google/protobuf/empty.proto";
+import "hi/ninja/common.proto";
+option go_package = "github.com/HiWorld-56/hi-proto/go/hi/ninja";
+
+// Local node configuration, not a cloud service or a brain module command.
+// The executor runs on the node whose network is being configured.
+message WifiConfiguration {
+  optional string ssid = 1 [(buf.validate.field).required = true,
+    (buf.validate.field).string.min_bytes = 1, (buf.validate.field).string.max_bytes = 32];
+  // Absent keeps the saved PSK only when the SSID is unchanged.
+  // Empty is not a substitute for absent; open/enterprise networks are not supported.
+  optional string password = 2 [(buf.validate.field).string.max_bytes = 64];
+}
+message WifiState {
+  enum Link {
+    LINK_UNKNOWN = 0;
+    LINK_DISCONNECTED = 1;
+    LINK_CONNECTING = 2;
+    LINK_CONNECTED = 3;
+    LINK_UNAVAILABLE = 4;
+  }
+  optional string configured_ssid = 1;
+  optional bool has_password = 2 [(buf.validate.field).required = true];
+  optional string active_ssid = 3;
+  optional Link link = 4 [(buf.validate.field).required = true, (buf.validate.field).enum.defined_only = true];
+}
+message WifiSaved {
+  WifiState state = 1 [(buf.validate.field).required = true];
+  // Persistence is not activation. Saving never disconnects/reapplies the live link.
+  optional bool reboot_required = 2 [(buf.validate.field).required = true];
+}
+message WifiRequest {
+  optional string request_id = 1 [(buf.validate.field).required = true,
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9_.-]{1,128}$"];
+  oneof operation {
+    option (buf.validate.oneof).required = true;
+    google.protobuf.Empty get = 2;
+    WifiConfiguration save = 3;
+  }
+}
+message WifiResponse {
+  optional string request_id = 1 [(buf.validate.field).required = true,
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9_.-]{1,128}$"];
+  oneof result {
+    option (buf.validate.oneof).required = true;
+    WifiState state = 2;
+    WifiSaved saved = 3;
+    ModuleFailure failure = 4;
+  }
+}
