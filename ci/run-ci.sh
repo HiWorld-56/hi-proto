@@ -117,7 +117,19 @@ fi
 # 生成 + 推 hi-proto-code dev。跳过那一档只是省时间,不改变结论 ——
 # 结论看的是下面这两个 SHA 一不一样。
 CODE_BEFORE=$(git -C "$CODE" rev-parse dev)
-if [ "${SKIP_GEN:-0}" = 1 ]; then
+REUSE_PAIR=""
+if [ "$BR" = main ]; then
+  REUSE_PAIR=$(python3 "$HP/ci/reusable-generated.py" "$HP" "$CODE" "origin/$BR")
+fi
+if [ -n "$REUSE_PAIR" ]; then
+  read -r REUSE_TAG REUSE_COMMIT <<< "$REUSE_PAIR"
+  echo "[ci] generation inputs equal $REUSE_TAG; reuse verified output $REUSE_COMMIT"
+  git -C "$CODE" restore --source="$REUSE_COMMIT" --staged --worktree -- .
+  if ! git -C "$CODE" diff --cached --quiet; then
+    git -C "$CODE" commit -qm "Regenerate from verified $REUSE_TAG (identical generation inputs)"
+    ( unset HTTPS_PROXY HTTP_PROXY https_proxy http_proxy; git -C "$CODE" push origin dev )
+  fi
+elif [ "${SKIP_GEN:-0}" = 1 ]; then
   echo "[ci] 跳过生成(路径过滤:没有影响生成物的改动)"
 else
   ( cd "$HP" && ./release.sh )
