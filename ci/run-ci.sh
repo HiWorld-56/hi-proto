@@ -90,7 +90,7 @@ git -C "$CODE" reset --hard -q origin/dev
 # v1.5.1 / -dev.1 / -dev.2 又同为 563f7e58 —— 这类"三个号一个东西"以后不会再产生。
 #
 # ⚠️ main(正式发布)**不受这条约束** —— 发版必须出号,哪怕这一版与上一个 dev 号一模一样。
-GEN_PATHS=("*.proto" "codegen/" "http/" "buf.yaml" "buf.lock" "Makefile" "release.sh")
+mapfile -t GEN_PATHS < <(python3 "$HP/ci/reusable-generated.py" --inputs)
 if [ "$BR" != main ]; then
   LAST_TAG=$(git -C "$HP" describe --tags --abbrev=0 --match "v[0-9]*" "origin/$BR" 2>/dev/null || true)
   if [ -z "$LAST_TAG" ]; then
@@ -125,6 +125,7 @@ if [ -n "$REUSE_PAIR" ]; then
   read -r REUSE_TAG REUSE_COMMIT <<< "$REUSE_PAIR"
   echo "[ci] generation inputs equal $REUSE_TAG; reuse verified output $REUSE_COMMIT"
   git -C "$CODE" restore --source="$REUSE_COMMIT" --staged --worktree -- .
+  test "$(git -C "$CODE" write-tree)" = "$(git -C "$CODE" rev-parse "$REUSE_COMMIT^{tree}")"
   if ! git -C "$CODE" diff --cached --quiet; then
     git -C "$CODE" commit -qm "Regenerate from verified $REUSE_TAG (identical generation inputs)"
     ( unset HTTPS_PROXY HTTP_PROXY https_proxy http_proxy; git -C "$CODE" push origin dev )

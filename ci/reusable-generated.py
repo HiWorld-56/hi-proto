@@ -13,5 +13,7 @@ def reusable(source,code,ref):
  if p.returncode:return None
  return tag,p.stdout.strip()
 if __name__=="__main__":
+ if sys.argv[1:]==["--inputs"]:
+  print("\n".join(INPUTS));raise SystemExit(0)
  result=reusable(*sys.argv[1:])
  if result:print(*result)
