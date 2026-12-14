@@ -32,6 +32,33 @@ message WifiSaved {
   // Persistence is not activation. Saving never disconnects/reapplies the live link.
   optional bool reboot_required = 2 [(buf.validate.field).required = true];
 }
+// A visible network, grouped by exact SSID and security (multiple radios may advertise it).
+message WifiAccessPoint {
+  enum Security {
+    SECURITY_UNKNOWN = 0;
+    SECURITY_OPEN = 1;
+    SECURITY_WEP = 2;
+    SECURITY_WPA_PERSONAL = 3;
+    SECURITY_WPA3_PERSONAL = 4;
+    SECURITY_ENTERPRISE = 5;
+    SECURITY_ENHANCED_OPEN = 6;
+  }
+  optional string ssid = 1 [(buf.validate.field).required = true,
+    (buf.validate.field).string.min_bytes = 1, (buf.validate.field).string.max_bytes = 32];
+  optional uint32 signal = 2 [(buf.validate.field).required = true,
+    (buf.validate.field).uint32.lte = 100];
+  optional Security security = 3 [(buf.validate.field).required = true,
+    (buf.validate.field).enum.defined_only = true];
+  // True when one of the grouped access points is actually associated, not merely configured.
+  optional bool active = 4 [(buf.validate.field).required = true];
+}
+message WifiScan {
+  // Fresh scan only; errors are failures, never a successful empty list or an old cache.
+  // Hidden, non-UTF-8 and control-character SSIDs cannot be selected by this text UI.
+  // Strongest signal first, at most 64 networks. Equal SSIDs with different security stay separate.
+  repeated WifiAccessPoint access_points = 1 [(buf.validate.field).repeated.max_items = 64];
+  optional bool truncated = 2 [(buf.validate.field).required = true];
+}
 message WifiRequest {
   optional string request_id = 1 [(buf.validate.field).required = true,
     (buf.validate.field).string.pattern = "^[A-Za-z0-9_.-]{1,128}$"];
@@ -39,6 +66,7 @@ message WifiRequest {
     option (buf.validate.oneof).required = true;
     google.protobuf.Empty get = 2;
     WifiConfiguration save = 3;
+    google.protobuf.Empty scan = 4;
   }
 }
 message WifiResponse {
@@ -49,5 +77,6 @@ message WifiResponse {
     WifiState state = 2;
     WifiSaved saved = 3;
     ModuleFailure failure = 4;
+    WifiScan scan = 5;
   }
 }
