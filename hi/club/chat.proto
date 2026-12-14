@@ -87,7 +87,6 @@ message ChatReq {
   //    自己没有字段,转发给 ai 时自然也带不上,于是经 club 进来的调用方(app / hiclub web)
   //    即便 ai 修好了也永远拿不到回显帧。搬家时别再漏第二次。
   optional bool             echo_tool_calls = 9;  // 发 type="echoToolCalls" 帧:模型调了哪个函数、传了什么参数、工具返回什么
-  optional bool             echo_memory     = 10; // 发 type="echoMemory" 帧:本轮命中的记忆片段(旧名 return_training_data)
   optional bool             echo_context    = 11; // 发 type="echoContext" 帧:这次真正喂给模型的那份上下文(系统提示词含【插件】段 + 截出的历史;**不含本轮提问**)
   // ── 这句话是谁说的 ─────────────────────────────────────────────────────────
   //

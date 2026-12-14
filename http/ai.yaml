@@ -71,8 +71,6 @@ http:
 # Model(模型目录,从 Agent 拆出)
   - selector: hi.ai.Model.ListLlms
     get: /api/v1/model/list_llms
-  - selector: hi.ai.Model.ListEmbeddings
-    get: /api/v1/model/list_embeddings
   - selector: hi.ai.Model.ListStts
     get: /api/v1/model/list_stts
   - selector: hi.ai.Model.ListTts
@@ -157,19 +155,6 @@ http:
   - selector: hi.ai.Plugin.RetryBuild
     post: /api/v1/plugin/retry_build
     body: "*"
-# Training
-  - selector: hi.ai.Training.Start
-    post: /api/v1/training/start
-    body: "*"
-  - selector: hi.ai.Training.Status
-    post: /api/v1/training/status
-    body: "*"
-  - selector: hi.ai.Training.Clear
-    post: /api/v1/training/clear
-    body: "*"
-  - selector: hi.ai.Source.UploadTrainingFile
-    post: /api/v1/source/upload_training_file
-    body: "*"
   - selector: hi.ai.Source.UploadTemp
     post: /api/v1/source/upload_temp
     body: "*"
@@ -184,30 +169,6 @@ http:
     body: "*"
   - selector: hi.ai.Source.DownloadScript
     post: /api/v1/source/download_script
-    body: "*"
-  - selector: hi.ai.Training.ListFiles
-    post: /api/v1/training/list_files
-    body: "*"
-  - selector: hi.ai.Training.GetFile
-    post: /api/v1/training/get_file
-    body: "*"
-  - selector: hi.ai.Source.DownloadTrainingFile
-    post: /api/v1/source/download_training_file
-    body: "*"
-  - selector: hi.ai.Training.DeleteFiles
-    post: /api/v1/training/delete_files
-    body: "*"
-  - selector: hi.ai.Training.DeleteFilesByAgents
-    post: /api/v1/training/delete_files_by_agents
-    body: "*"
-  - selector: hi.ai.Training.CreateContent
-    post: /api/v1/training/create_content
-    body: "*"
-  - selector: hi.ai.Training.UpdateContent
-    post: /api/v1/training/update_content
-    body: "*"
-  - selector: hi.ai.Training.EditDigest
-    post: /api/v1/training/edit_digest
     body: "*"
 
 # ── 超管档(名单穿透 hidid)──

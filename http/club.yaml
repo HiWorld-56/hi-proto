@@ -30,8 +30,6 @@ http:
 # Agent
   - selector: hi.club.Model.ListLlms
     get: /api/v1/model/list_llms
-  - selector: hi.club.Model.ListEmbeddings
-    get: /api/v1/model/list_embeddings
   - selector: hi.club.Model.ListStts
     get: /api/v1/model/list_stts
   - selector: hi.club.Model.ListTts
@@ -310,19 +308,6 @@ http:
   - selector: hi.club.Plugin.RetryBuild
     post: /api/v1/plugin/retry_build
     body: "*"
-# Training
-  - selector: hi.club.Training.Start
-    post: /api/v1/training/start
-    body: "*"
-  - selector: hi.club.Training.Status
-    post: /api/v1/training/status
-    body: "*"
-  - selector: hi.club.Training.Clear
-    post: /api/v1/training/clear
-    body: "*"
-  - selector: hi.club.Source.UploadTrainingFile
-    post: /api/v1/source/upload_training_file
-    body: "*"
   - selector: hi.club.Source.UploadAvatar
     post: /api/v1/source/upload_avatar
     body: "*"
@@ -347,29 +332,8 @@ http:
   - selector: hi.club.Source.UploadSummary
     post: /api/v1/source/upload_summary
     body: "*"
-  - selector: hi.club.Training.ListFiles
-    post: /api/v1/training/list_files
-    body: "*"
-  - selector: hi.club.Training.DeleteFiles
-    post: /api/v1/training/delete_files
-    body: "*"
-  - selector: hi.club.Training.GetFile
-    post: /api/v1/training/get_file
-    body: "*"
-  - selector: hi.club.Source.DownloadTrainingFile
-    post: /api/v1/source/download_training_file
-    body: "*"
   - selector: hi.club.Source.DownloadScript
     post: /api/v1/source/download_script
-    body: "*"
-  - selector: hi.club.Training.UpdateContent
-    post: /api/v1/training/update_content
-    body: "*"
-  - selector: hi.club.Training.CreateContent
-    post: /api/v1/training/create_content
-    body: "*"
-  - selector: hi.club.Training.EditDigest
-    post: /api/v1/training/edit_digest
     body: "*"
 # ApiKey
   - selector: hi.club.ApiKey.Create

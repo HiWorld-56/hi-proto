@@ -24,22 +24,17 @@ message ModelSet {
   optional string llm = 1 [(hi.visibility) = VIS_SELF];
   optional string stt = 2 [(hi.visibility) = VIS_SELF];
   optional string tts = 3 [(hi.visibility) = VIS_SELF];
-  optional string embedding = 4 [(hi.visibility) = VIS_SELF];
-  optional string mem_model = 5 [(hi.visibility) = VIS_SELF]; // 记忆模型:与其它模型配置同处,经 Agent.Edit 设置(原 Training.SetMemModel/GetMemModel 已删,别再开第二条写路径)
 }
 
 // 智能体配置。
 //
 // ⚠️ **插件没有总开关**:有 plugin 权限 = 插件模块就是开的;是否生效由每个脚本自己的 enabled 决定
-//    (原 use_plugin 已删)。故这里只剩 use_mem 一个总开关 —— 记忆模块待重构,重构前暂留。
 message AgentConfig {
-  option (hi.audience) = VIS_SELF; // 机器人配置(提示词/模型/记忆开关)=owner 私产
+  option (hi.audience) = VIS_SELF; // 机器人配置(提示词/模型)=owner 私产
   Prompt prompt = 1 [(hi.visibility) = VIS_SELF];
   optional float freedom = 2 [(hi.visibility) = VIS_SELF]; // 控制模型输出的随机性，值越大越随机
   ModelSet model = 3 [(hi.visibility) = VIS_SELF];
   optional int32 qa_num = 4 [(hi.visibility) = VIS_SELF]; // 上下文组数
-  optional bool use_mem = 5 [(hi.visibility) = VIS_SELF]; // 启用记忆（启用训练数据）。optional:Edit 局部更新——不传=不动,避免只改别的字段时把记忆误关。
-  // 启用需 mem 权限(use-side 判);记忆开关的唯一写入口就是 Agent.Edit(原 SetSwitches 已移除)。
   // 不传=不改；NONE 表示明确关闭。模型允许哪些等级由 Model.ListLlms 返回，不能用 UNSPECIFIED 代替未传。
   optional ReasoningLevel reasoning_level = 6 [
     (hi.visibility) = VIS_SELF,
@@ -55,7 +50,6 @@ message TokenUsage {
   option (hi.audience) = VIS_SELF;
   optional int32 output = 1 [(hi.visibility) = VIS_SELF]; // 模型生成输出时消耗的token数。
   optional int32 input = 2 [(hi.visibility) = VIS_SELF]; // 模型输入时消耗的token数
-  optional int32 mem = 3 [(hi.visibility) = VIS_SELF]; // 训练消耗的token数
 }
 
 // 机器人本身的信息。

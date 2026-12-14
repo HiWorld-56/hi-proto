@@ -60,7 +60,6 @@ code() { $G $(tp $1) -protoset $PS -d '{}' $1 $2 2>&1 | grep -oE 'Unauthenticate
 chk "club.Source.UploadLog 需 token"           "$(code $CLUB_GRPC hi.club.Source/UploadLog)"   Unauthenticated
 chk "ai.Source.DownloadScript 需鉴权"          "$(code $AI_GRPC hi.ai.Source/DownloadScript)" Unauthenticated
 chk "did.Source.UploadAvatar 需 token"         "$(code $DID_GRPC hi.did.Source/UploadAvatar)"  Unauthenticated
-chk "club.Source.UploadTrainingFile 需 token"  "$(code $CLUB_GRPC hi.club.Source/UploadTrainingFile)" Unauthenticated
 
 echo "── 已删接口不得复活 ──"
 chk "hi-source 旧 Upload 已删"       "$(code $SRC_GRPC hi.source.File/Upload)"    "does not include a method"

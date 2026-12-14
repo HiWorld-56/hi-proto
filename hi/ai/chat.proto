@@ -72,7 +72,7 @@ message NewSessionResp {
 //   · 不满足 → **NotFound**「会话不存在」(不替人确认别人的会话存在)。
 //
 // ⚠️ `caller` / `master` 是**商户替用户说的话**,hi-ai 信商户、不信用户 —— 所以 hi.club 的同名入参
-//    **故意没有**这两个字段(club 用自己的 Req 类型,由服务端按登录主体与 masterOf 现填)。
+//    **故意没有**此字段(club 用自己的 Req 类型,由服务端按登录主体与 masterOf 现填)。
 // 清空时 caller 不传表示商户操作：机器人格式 cid 只校验该机器人属于本商户。
 // 商户负责自己的用户/群权限；传 caller 仍按上述本人/主人判据，普通 cid 仍校验归属。
 // 此授权仅用于清空，不放宽读取、追加、生成或续跑。
@@ -159,7 +159,6 @@ message ChatReq {
   //    **从请求里漏掉过**,而读它们的代码原样留着 → 恒 false → 回显帧与记忆片段
   //    从此再没发出去过,**不报错、类型也对,只是值永远是零值**。搬家时别再漏第二次。
   optional bool       echo_tool_calls = 9;  // 发 type="echoToolCalls" 帧:模型调了哪个函数、传了什么参数、工具返回什么
-  optional bool       echo_memory     = 10; // 发 type="echoMemory" 帧:本轮命中的记忆片段(旧名 return_training_data)
   // 发 type="echoContext" 帧:**这次真正喂给模型的那份上下文**(系统提示词,已含【插件】段 +
   // 按 qa_num 截出的历史;**不含本轮提问**),即 GetCompleteMessage 产物里本轮提问之前的那部分。调不准的时候要看的就是它 ——
   // 光看历史列表看不出实际截了几轮、系统提示词长什么样、记忆片段拼没拼进去。
@@ -201,11 +200,10 @@ message ChatReq {
   // ── 这一轮能用哪些能力(**调用方定**;hi.ai 没有权限概念,照做不判)──────────────
   //
   // 权限是商户自己的规则(多个商户各管各的),hi.ai 只是机器人容器。club 按它自己存的机器人权限,
-  // **每一条 ChatReq 都显式填**这两个字段(见 hi/club/permission.proto)。
+  // **每一条 ChatReq 都显式填**此字段(见 hi/club/permission.proto)。
   // **不传 = 允许**:商户直接调 hi.ai 时,机器人就是它自己的,用不用由它自己决定。
   // 只管这一轮;续跑(Resume)沿用发起那一轮的结论。
   optional bool       allow_plugins   = 16; // false:插件不挂进 tools(撤了插件权限)
-  optional bool       allow_mem       = 17; // false:记忆片段不拼进上下文(撤了记忆权限)
 }
 
 message ToolCallResult {
@@ -281,7 +279,6 @@ message ChatResp {
 //   event         —— 进度提示("正在执行插件..."),给人看的,别拿它做流程判断
 //   toolCalls     —— **指令**:轮到客户端执行工具了。见下,不可关
 //   echoToolCalls —— 回显:模型调了哪个函数、传了什么参数、工具返回什么(由 echo_tool_calls 打开)
-//   echoMemory    —— 回显:本轮命中的记忆片段(由 echo_memory 打开)
 //   echoContext   —— 回显:这次真正喂给模型的上下文(系统提示词含【插件】段 + 截出的历史,不含本轮提问;由 echo_context 打开)
 //
 // ⚠️ **`msg` 里是完整答复,不是 token 分片。** 服务端跑完整个循环、Finish 之后
