@@ -15,6 +15,15 @@ message WifiConfiguration {
   optional string password = 2 [(buf.validate.field).string.max_bytes = 64];
 }
 message WifiState {
+  // Radio availability is distinct from saved credentials and association.
+  enum Radio {
+    RADIO_UNKNOWN = 0;
+    RADIO_ENABLED = 1;
+    RADIO_DISABLED = 2;
+    RADIO_HARDWARE_BLOCKED = 3;
+    RADIO_UNAVAILABLE = 4;
+    RADIO_NETWORKING_DISABLED = 5;
+  }
   enum Link {
     LINK_UNKNOWN = 0;
     LINK_DISCONNECTED = 1;
@@ -26,6 +35,7 @@ message WifiState {
   optional bool has_password = 2 [(buf.validate.field).required = true];
   optional string active_ssid = 3;
   optional Link link = 4 [(buf.validate.field).required = true, (buf.validate.field).enum.defined_only = true];
+  optional Radio radio = 5 [(buf.validate.field).required = true, (buf.validate.field).enum.defined_only = true];
 }
 message WifiSaved {
   WifiState state = 1 [(buf.validate.field).required = true];
@@ -67,6 +77,10 @@ message WifiRequest {
     google.protobuf.Empty get = 2;
     WifiConfiguration save = 3;
     google.protobuf.Empty scan = 4;
+    // Explicit user action only. Enables the local software radio; may auto-connect
+    // an existing profile. Does not save credentials, clear hardware blocks or
+    // enable overall networking. Returns a read-back WifiState, never an assumed success.
+    google.protobuf.Empty enable = 5;
   }
 }
 message WifiResponse {
